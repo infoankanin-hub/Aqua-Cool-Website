@@ -1,485 +1,1153 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aqua Cool | Pure Packaged Drinking Water</title>
-  <!-- Bubblegum Sans & fallback -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap" rel="stylesheet">
-  <!-- Font Awesome 6 (free) for icons and certification badges -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aqua Cool | Premium Drinking Water</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ---------- GLOBAL RESET & DARK THEME ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    body {
-      background: linear-gradient(145deg, #e0f2fe 0%, #bae6fd 100%); /* sky blue gradient */
-      color: #0c4a6e; /* deep royal blue for text */
-      line-height: 1.6;
-    }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #050b14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            line-height: 1.6;
+            cursor: default;
+        }
 
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 1.5rem 2rem;
-    }
+        /* ---------- ANIMATED WATER WAVE BACKGROUND ---------- */
+        .wave-bg {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.15;
+        }
+        .wave-bg svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
 
-    /* ----- HEADER / LOGO (exact specs) ----- */
-    .logo {
-      font-family: 'Bubblegum Sans', cursive, sans-serif;
-      font-weight: bold;
-      font-size: 4rem;
-      display: inline-block;
-      transform: rotate(-20deg); /* tilted 20 degrees (negative for typical tilt) */
-      transform-origin: left center;
-      color: #1e3a8a; /* royal blue */
-      text-shadow: 3px 3px 0 #f9a8d4, 5px 5px 8px rgba(0,0,0,0.2); /* pink shadow & depth */
-      letter-spacing: 2px;
-      margin: 0.5rem 0 0.5rem 1rem;
-      line-height: 1.2;
-    }
+        /* ---------- CANVAS (BUBBLE PARTICLES) ---------- */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+            background: radial-gradient(circle at 20% 20%, #0b1a2a, #050b14 80%);
+        }
 
-    /* small screen adjustment */
-    @media (max-width: 600px) {
-      .logo {
-        font-size: 2.8rem;
-        transform: rotate(-15deg);
-      }
-    }
+        /* ---------- UTILITY & LAYOUT ---------- */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
 
-    /* ----- navigation / header bar ----- */
-    .navbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.5rem;
-      border-bottom: 3px solid #0284c7;
-      padding-bottom: 1rem;
-    }
+        section {
+            padding: 5rem 0;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.08);
+            position: relative;
+        }
+        section:last-of-type {
+            border-bottom: none;
+        }
 
-    .nav-links {
-      display: flex;
-      gap: 2rem;
-      font-weight: 600;
-    }
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.12);
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.8);
+        }
 
-    .nav-links a {
-      text-decoration: none;
-      color: #075985;
-      transition: 0.2s;
-      font-size: 1.2rem;
-    }
+        /* Scroll reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(60px) scale(0.98);
+            transition: all 1s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
 
-    .nav-links a:hover {
-      color: #1e3a8a;
-      text-shadow: 0 0 5px #f9a8d4;
-    }
+        /* Floating shapes */
+        .float-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56,189,248,0.08), transparent 70%);
+            animation: floatShape 12s infinite alternate ease-in-out;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .float-shape:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            top: -50px;
+            right: -100px;
+            animation-delay: 0s;
+        }
+        .float-shape:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            bottom: 0;
+            left: -80px;
+            animation-delay: -4s;
+        }
+        @keyframes floatShape {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, -30px) scale(1.2); }
+        }
 
-    /* ----- cards & sections ----- */
-    .section-title {
-      font-size: 2.2rem;
-      font-weight: 700;
-      color: #0c4a6e;
-      margin-bottom: 2rem;
-      border-left: 12px solid #f9a8d4;
-      padding-left: 1.5rem;
-      background: linear-gradient(to right, #dbeafe, transparent);
-    }
+        /* ---------- NAVBAR ---------- */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 0.8rem 2rem;
+            background: rgba(5, 11, 20, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            transition: 0.3s;
+        }
+        .navbar.scrolled {
+            background: rgba(5, 11, 20, 0.95);
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.8);
+        }
 
-    .hero {
-      background: rgba(255,255,255,0.5);
-      backdrop-filter: blur(4px);
-      border-radius: 40px 40px 40px 0;
-      padding: 2.5rem 2rem;
-      margin: 2rem 0;
-      box-shadow: 0 20px 30px -10px #7ab7d0;
-      border: 1px solid white;
-    }
+        .nav-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 600;
+            transition: 0.3s;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            position: relative;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #38bdf8, #f472b6);
+            transition: width 0.4s;
+        }
+        .nav-links a:hover {
+            color: #e2e8f0;
+        }
+        .nav-links a:hover::after {
+            width: 100%;
+        }
 
-    .hero p {
-      font-size: 1.5rem;
-      color: #0369a1;
-      max-width: 700px;
-    }
+        /* ---------- LOGO (EXACT SPECS + FIXED VISIBILITY) ---------- */
+        .logo-main {
+            font-family: 'Bubblegum Sans', cursive, sans-serif;
+            font-weight: bold;
+            font-size: 4.6rem;
+            display: inline-block;
+            transform: rotate(-20deg);
+            transform-origin: left center;
+            color: #1e3a8a;
+            text-shadow: 4px 4px 0 #f472b6, 6px 6px 30px rgba(244, 114, 182, 0.5), 0 0 60px rgba(56, 189, 248, 0.3);
+            letter-spacing: 3px;
+            line-height: 1.1;
+            animation: floatLogo 5s ease-in-out infinite;
+            transition: 0.3s;
+            margin-top: 2rem;  /* extra space to push below navbar */
+        }
+        .logo-main:hover {
+            text-shadow: 4px 4px 0 #f472b6, 10px 10px 50px rgba(244, 114, 182, 0.8);
+            transform: rotate(-20deg) scale(1.02);
+        }
 
-    .highlight {
-      background: #1e3a8a;
-      color: white;
-      padding: 0.3rem 1rem;
-      border-radius: 40px;
-      display: inline-block;
-      font-weight: 600;
-    }
+        @keyframes floatLogo {
+            0%, 100% { transform: rotate(-20deg) translateY(0); }
+            50% { transform: rotate(-20deg) translateY(-15px) scale(1.02); }
+        }
 
-    /* quality features grid */
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 2rem;
-      margin: 3rem 0;
-    }
+        /* ---------- HERO SECTION (FIXED) ---------- */
+        .hero {
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+            padding: 2rem 0;
+            padding-top: 6rem;  /* increased to give more space */
+            position: relative;
+        }
 
-    .feature-card {
-      background: rgba(255,255,255,0.75);
-      backdrop-filter: blur(4px);
-      padding: 2rem 1.5rem;
-      border-radius: 30px 10px 30px 10px;
-      text-align: center;
-      box-shadow: 0 10px 20px rgba(2, 84, 115, 0.2);
-      border: 1px solid #b0d8f0;
-      transition: 0.2s;
-    }
+        .hero .subtitle {
+            font-size: 1.2rem;
+            font-weight: 300;
+            color: #94a3b8;
+            margin-top: 0.5rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            border-left: 3px solid #f472b6;
+            padding-left: 1.5rem;
+        }
 
-    .feature-card:hover {
-      transform: translateY(-8px);
-      border-color: #f9a8d4;
-    }
+        /* Typewriter wrapper — fixed height to prevent reflow */
+        .typewriter-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0.5rem 0 1.5rem;
+            min-height: 5rem;  /* stable height */
+        }
+        .typewriter-text {
+            font-size: 3.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #38bdf8, #818cf8, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 40px rgba(56, 189, 248, 0.2);
+            border-right: 3px solid #38bdf8;
+            padding-right: 0.3rem;
+            animation: blinkCursor 0.8s step-end infinite;
+            line-height: 1.2;
+        }
+        @keyframes blinkCursor {
+            50% { border-color: transparent; }
+        }
 
-    .feature-card i {
-      font-size: 3.5rem;
-      color: #1e3a8a;
-      margin-bottom: 1rem;
-      filter: drop-shadow(2px 2px 0 #f9a8d4);
-    }
+        .hero .desc {
+            max-width: 600px;
+            font-size: 1.2rem;
+            color: #cbd5e1;
+            margin-bottom: 2.5rem;
+            border-left: 4px solid #f472b6;
+            padding-left: 1.5rem;
+            background: rgba(0,0,0,0.2);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            backdrop-filter: blur(4px);
+        }
 
-    .feature-card h3 {
-      font-size: 1.8rem;
-      font-family: 'Bubblegum Sans', cursive;
-      color: #0c4a6e;
-    }
+        .cta-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
 
-    .feature-card p {
-      font-size: 1.1rem;
-      color: #155e75;
-    }
+        .btn-primary {
+            background: linear-gradient(135deg, #38bdf8, #2563eb);
+            color: #050b14;
+            font-weight: 700;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            transition: 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255,255,255,0.1), transparent, rgba(255,255,255,0.1), transparent);
+            animation: rotateGlow 6s linear infinite;
+        }
+        @keyframes rotateGlow {
+            100% { transform: rotate(360deg); }
+        }
+        .btn-primary:hover {
+            transform: scale(1.08) translateY(-5px);
+            box-shadow: 0 0 60px rgba(56, 189, 248, 0.7);
+        }
 
-    /* certification badges */
-    .cert-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 2.5rem;
-      justify-content: center;
-      margin: 3rem 0;
-    }
+        .btn-secondary {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #38bdf8;
+            color: #38bdf8;
+            font-weight: 600;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            transition: 0.4s;
+            backdrop-filter: blur(4px);
+        }
+        .btn-secondary:hover {
+            background: #38bdf8;
+            color: #050b14;
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.4);
+            transform: scale(1.05);
+        }
 
-    .cert-badge {
-      background: white;
-      width: 150px;
-      height: 150px;
-      border-radius: 50%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 0 5px #f9a8d4, 0 15px 25px -8px #0369a1;
-      border: 3px solid #1e3a8a;
-      color: #1e3a8a;
-    }
+        /* ---------- BULK ORDER RIBBON ---------- */
+        .bulk-ribbon {
+            background: linear-gradient(90deg, #f472b6, #ec4899);
+            padding: 0.8rem 2rem;
+            border-radius: 100px;
+            font-weight: 800;
+            color: #050b14;
+            display: inline-block;
+            font-size: 1.2rem;
+            box-shadow: 0 0 40px rgba(244, 114, 182, 0.5);
+            animation: pulseGlow 2.5s infinite;
+            margin-top: 1rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .bulk-ribbon i {
+            margin-right: 0.6rem;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(244, 114, 182, 0.4); }
+            50% { box-shadow: 0 0 70px rgba(244, 114, 182, 0.9); }
+        }
 
-    .cert-badge i {
-      font-size: 4rem;
-      margin-bottom: 0.5rem;
-    }
+        /* ---------- SECTION TITLES ---------- */
+        .section-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .section-title span {
+            background: linear-gradient(135deg, #38bdf8, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .section-title .line {
+            flex: 1;
+            height: 3px;
+            background: linear-gradient(90deg, #38bdf8, transparent);
+        }
+        .section-title .line-reverse {
+            flex: 1;
+            height: 3px;
+            background: linear-gradient(270deg, #38bdf8, transparent);
+        }
 
-    .cert-badge span {
-      font-weight: bold;
-      font-size: 1.3rem;
-      text-align: center;
-      line-height: 1.2;
-    }
+        /* ---------- DELIVERY OPTIONS CARDS ---------- */
+        .delivery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+            margin: 2rem 0;
+        }
 
-    /* contact & location cards */
-    .info-panel {
-      background: rgba(255,255,255,0.6);
-      backdrop-filter: blur(4px);
-      border-radius: 30px;
-      padding: 2rem;
-      box-shadow: 0 15px 25px rgba(2, 84, 115, 0.2);
-      border: 1px solid white;
-    }
+        .delivery-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(8px);
+            padding: 2.5rem 2rem;
+            border-radius: 30px;
+            text-align: center;
+            border: 1px solid rgba(56, 189, 248, 0.12);
+            transition: 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+        .delivery-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(56,189,248,0.05), transparent);
+            opacity: 0;
+            transition: 0.5s;
+        }
+        .delivery-card:hover::before {
+            opacity: 1;
+        }
+        .delivery-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            border-color: #38bdf8;
+            box-shadow: 0 30px 60px -10px rgba(56, 189, 248, 0.3);
+            background: rgba(56, 189, 248, 0.05);
+        }
+        .delivery-card i {
+            font-size: 4.5rem;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+        .delivery-card h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 0.5rem;
+        }
+        .delivery-card p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+        .status-badge {
+            display: inline-block;
+            background: rgba(56,189,248,0.1);
+            padding: 0.3rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #38bdf8;
+            border: 1px solid rgba(56,189,248,0.2);
+            margin-top: 1.2rem;
+            font-size: 0.9rem;
+        }
+        .status-badge i {
+            font-size: 1rem;
+            margin-right: 0.4rem;
+        }
 
-    .two-col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 2rem;
-      margin: 2rem 0;
-    }
+        /* ---------- PRODUCTS SECTION ---------- */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2.5rem;
+            margin: 2rem 0;
+        }
+        .product-card {
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: blur(6px);
+            padding: 2rem 1.5rem;
+            border-radius: 30px;
+            text-align: center;
+            border: 1px solid rgba(56,189,248,0.1);
+            transition: 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .product-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #38bdf8, #f472b6);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: 0.5s;
+        }
+        .product-card:hover::after {
+            transform: scaleX(1);
+        }
+        .product-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 20px 50px -10px rgba(56,189,248,0.2);
+            border-color: rgba(56,189,248,0.3);
+        }
+        .product-card i {
+            font-size: 4rem;
+            color: #38bdf8;
+            filter: drop-shadow(0 0 20px rgba(56,189,248,0.3));
+            margin-bottom: 1rem;
+            animation: floatIcon 4s ease-in-out infinite;
+        }
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(4deg); }
+        }
+        .product-card h4 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+        .product-card p {
+            color: #94a3b8;
+            margin: 0.5rem 0 1rem;
+        }
+        .product-card .price-tag {
+            background: rgba(56,189,248,0.1);
+            padding: 0.4rem 1.2rem;
+            border-radius: 50px;
+            display: inline-block;
+            border: 1px solid rgba(56,189,248,0.2);
+            color: #38bdf8;
+            font-weight: 600;
+        }
 
-    @media (max-width: 800px) {
-      .two-col {
-        grid-template-columns: 1fr;
-      }
-    }
+        /* ---------- QUALITY FEATURES ---------- */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2rem;
+        }
 
-    .detail-item {
-      display: flex;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-      align-items: flex-start;
-    }
+        .feature-item {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(4px);
+            padding: 2rem 1.5rem;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: 0.4s;
+            border-bottom: 4px solid transparent;
+            position: relative;
+        }
+        .feature-item::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: 10%;
+            width: 80%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+            opacity: 0;
+            transition: 0.4s;
+        }
+        .feature-item:hover::before {
+            opacity: 1;
+        }
+        .feature-item:hover {
+            border-bottom-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.05);
+            transform: scale(1.03);
+        }
+        .feature-item i {
+            font-size: 3.5rem;
+            color: #38bdf8;
+            filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.3));
+            margin-bottom: 1rem;
+        }
+        .feature-item h4 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+        .feature-item p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
 
-    .detail-icon {
-      background: #1e3a8a;
-      color: white;
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
-      box-shadow: 3px 3px 0 #f9a8d4;
-    }
+        /* ---------- CERTIFICATIONS ---------- */
+        .cert-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3rem;
+            justify-content: center;
+        }
+        .cert-badge {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(4px);
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(56, 189, 248, 0.25);
+            transition: 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            position: relative;
+        }
+        .cert-badge:hover {
+            border-color: #f472b6;
+            transform: scale(1.12) rotate(4deg);
+            box-shadow: 0 0 60px rgba(244, 114, 182, 0.2);
+        }
+        .cert-badge i {
+            font-size: 3.8rem;
+            color: #38bdf8;
+            margin-bottom: 0.5rem;
+        }
+        .cert-badge span {
+            font-weight: 700;
+            color: #e2e8f0;
+            font-size: 1.1rem;
+            text-align: center;
+        }
 
-    .detail-text {
-      font-size: 1.2rem;
-    }
+        /* ---------- LOCATION & HOURS ---------- */
+        .info-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(8px);
+            border-radius: 30px;
+            padding: 2.5rem;
+            border: 1px solid rgba(56, 189, 248, 0.08);
+            transition: 0.4s;
+        }
+        .info-panel:hover {
+            border-color: rgba(56, 189, 248, 0.2);
+        }
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+        }
+        @media (max-width: 800px) {
+            .two-col { grid-template-columns: 1fr; }
+        }
 
-    .detail-text strong {
-      color: #1e3a8a;
-      font-size: 1.3rem;
-    }
+        .detail-item {
+            display: flex;
+            gap: 1.2rem;
+            margin-bottom: 1.8rem;
+            align-items: flex-start;
+        }
+        .detail-icon {
+            background: rgba(56, 189, 248, 0.12);
+            color: #38bdf8;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            transition: 0.3s;
+        }
+        .detail-item:hover .detail-icon {
+            background: rgba(56, 189, 248, 0.2);
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.2);
+        }
+        .detail-text {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+        }
+        .detail-text strong {
+            color: #f1f5f9;
+            font-size: 1.2rem;
+        }
 
-    .landmark {
-      background: #f9a8d4;
-      color: #1e3a8a;
-      padding: 0.6rem 1.2rem;
-      border-radius: 40px;
-      font-weight: 600;
-      display: inline-block;
-      margin-top: 0.5rem;
-      border: 2px solid white;
-    }
+        .hours-box {
+            background: #0b1a2a;
+            padding: 1.5rem;
+            border-radius: 20px;
+            border-left: 6px solid #f472b6;
+            margin: 1.5rem 0;
+            transition: 0.3s;
+        }
+        .hours-box:hover {
+            border-left-color: #38bdf8;
+            background: #0f2235;
+        }
+        .hours-box p {
+            font-size: 1.2rem;
+            margin: 0.4rem 0;
+            color: #e2e8f0;
+        }
+        .hours-box i {
+            width: 30px;
+            color: #38bdf8;
+        }
 
-    .hours {
-      font-family: monospace;
-      background: #0c4a6e;
-      color: white;
-      padding: 1.5rem;
-      border-radius: 20px;
-    }
+        .phone-big {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #38bdf8;
+            text-decoration: none;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+        .phone-big:hover {
+            text-shadow: 0 0 40px #38bdf8;
+            color: #f472b6;
+        }
 
-    .hours p {
-      margin: 0.5rem 0;
-      font-size: 1.2rem;
-    }
+        .landmark-tag {
+            background: rgba(244, 114, 182, 0.1);
+            border: 1px solid rgba(244, 114, 182, 0.25);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            display: inline-block;
+            font-weight: 600;
+            color: #f472b6;
+            margin-top: 0.5rem;
+            transition: 0.3s;
+        }
+        .landmark-tag:hover {
+            background: rgba(244, 114, 182, 0.2);
+            box-shadow: 0 0 30px rgba(244, 114, 182, 0.1);
+        }
 
-    .hours i {
-      width: 30px;
-      color: #f9a8d4;
-    }
+        .map-placeholder {
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            margin-top: 2rem;
+            border: 2px dashed #38bdf8;
+            transition: 0.4s;
+        }
+        .map-placeholder:hover {
+            border-color: #f472b6;
+            background: rgba(0,0,0,0.5);
+        }
+        .map-placeholder a {
+            color: #38bdf8;
+            font-weight: 700;
+            text-decoration: none;
+            border-bottom: 2px solid #38bdf8;
+            transition: 0.3s;
+        }
+        .map-placeholder a:hover {
+            color: #f472b6;
+            border-bottom-color: #f472b6;
+        }
 
-    .map-placeholder {
-      background: #c7e2f2;
-      border: 4px dashed #1e3a8a;
-      border-radius: 30px;
-      padding: 3rem 1rem;
-      text-align: center;
-      font-size: 1.3rem;
-      margin-top: 1.5rem;
-    }
+        /* ---------- FOOTER ---------- */
+        .footer {
+            text-align: center;
+            padding: 3rem 0;
+            border-top: 1px solid rgba(56, 189, 248, 0.08);
+            color: #64748b;
+        }
+        .footer a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+        .footer .social-icons a {
+            color: #94a3b8;
+            margin: 0 0.8rem;
+            font-size: 1.5rem;
+            transition: 0.3s;
+        }
+        .footer .social-icons a:hover {
+            color: #38bdf8;
+            transform: scale(1.2);
+        }
 
-    .map-placeholder a {
-      color: #1e3a8a;
-      font-weight: bold;
-      text-decoration: underline wavy #f9a8d4;
-    }
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 600px) {
+            .logo-main { 
+                font-size: 3.2rem;
+                margin-top: 1rem; /* adjust for small screens */
+            }
+            .typewriter-text { font-size: 2.2rem; }
+            .typewriter-wrapper { min-height: 3.5rem; }
+            .hero .desc { font-size: 1rem; }
+            .navbar { flex-direction: column; gap: 1rem; }
+            .nav-links a { margin: 0 0.8rem; font-size: 0.85rem; }
+            .section-title { font-size: 2rem; }
+            .btn-primary, .btn-secondary { padding: 0.8rem 1.5rem; font-size: 0.9rem; }
+            .bulk-ribbon { font-size: 1rem; padding: 0.6rem 1.2rem; }
+            .delivery-card, .product-card { padding: 1.5rem; }
+            .hero { padding-top: 4rem; }
+        }
 
-    .btn-phone {
-      display: inline-block;
-      background: #1e3a8a;
-      color: white;
-      padding: 1rem 2.5rem;
-      border-radius: 50px;
-      font-size: 1.5rem;
-      font-weight: bold;
-      text-decoration: none;
-      box-shadow: 5px 5px 0 #f9a8d4;
-      transition: 0.1s;
-      border: 2px solid white;
-      margin-top: 1rem;
-    }
-
-    .btn-phone i {
-      margin-right: 0.5rem;
-    }
-
-    .footer {
-      text-align: center;
-      margin-top: 4rem;
-      padding: 2rem;
-      border-top: 3px solid #0284c7;
-      color: #155e75;
-    }
-
-    /* water droplet bg */
-    .bg-droplets {
-      position: relative;
-    }
-  </style>
+        /* Glow pulse on section titles */
+        .section-title span {
+            animation: glowPulse 3s infinite alternate;
+        }
+        @keyframes glowPulse {
+            0% { text-shadow: 0 0 10px rgba(56,189,248,0.2); }
+            100% { text-shadow: 0 0 30px rgba(56,189,248,0.6), 0 0 60px rgba(244,114,182,0.3); }
+        }
+    </style>
 </head>
 <body>
-  <div class="container">
-    <!-- header with logo and nav -->
-    <div class="navbar">
-      <div class="logo">Aqua Cool</div>
-      <div class="nav-links">
-        <a href="#about">About</a>
-        <a href="#quality">Quality</a>
-        <a href="#location">Location</a>
-        <a href="#contact">Contact</a>
-      </div>
+
+    <!-- SVG Wave Background -->
+    <div class="wave-bg">
+        <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,60 C300,0 600,120 900,60 C1050,30 1150,80 1200,60 L1200,120 L0,120 Z" fill="#38bdf8" opacity="0.15">
+                <animate attributeName="d" dur="10s" repeatCount="indefinite" 
+                    values="M0,60 C300,0 600,120 900,60 C1050,30 1150,80 1200,60 L1200,120 L0,120 Z;
+                            M0,80 C300,40 600,20 900,80 C1050,110 1150,50 1200,80 L1200,120 L0,120 Z;
+                            M0,60 C300,0 600,120 900,60 C1050,30 1150,80 1200,60 L1200,120 L0,120 Z"/>
+            </path>
+            <path d="M0,90 C300,120 600,30 900,90 C1050,120 1150,70 1200,90 L1200,120 L0,120 Z" fill="#f472b6" opacity="0.08">
+                <animate attributeName="d" dur="12s" repeatCount="indefinite" 
+                    values="M0,90 C300,120 600,30 900,90 C1050,120 1150,70 1200,90 L1200,120 L0,120 Z;
+                            M0,70 C300,40 600,110 900,70 C1050,40 1150,100 1200,70 L1200,120 L0,120 Z;
+                            M0,90 C300,120 600,30 900,90 C1050,120 1150,70 1200,90 L1200,120 L0,120 Z"/>
+            </path>
+        </svg>
     </div>
 
-    <!-- hero section -->
-    <div class="hero" id="about">
-      <span class="highlight">Est. 2022</span>
-      <h1 style="font-size: 2.8rem; color:#1e3a8a; margin: 1rem 0;">Pure. Safe. Refreshing.</h1>
-      <p>Welcome to <strong>Aqua Cool</strong>, your trusted source for premium packaged drinking water in Maheshtala. Under the proprietorship of <strong>Mr. Monotosh Naskar</strong>, we are committed to delivering water you can trust — UV treated, RO purified, and filtered to 5 microns.</p>
-      <p style="margin-top: 1.2rem;"><i class="fas fa-leaf" style="color:#1e3a8a;"></i> FSSAI & Food licensed · Only plain drinking water · Home delivery not available</p>
-    </div>
+    <!-- Canvas for particles -->
+    <canvas id="particles-canvas"></canvas>
 
-    <!-- quality features (UV, RO, 7-step) -->
-    <div id="quality">
-      <h2 class="section-title">Our purification process</h2>
-      <div class="features-grid">
-        <div class="feature-card">
-          <i class="fas fa-sun"></i>
-          <h3>UV Treated</h3>
-          <p>Ultraviolet treatment eliminates microorganisms, ensuring safety.</p>
+    <!-- Floating shapes (decorative) -->
+    <div class="float-shape" style="top: 10%; right: 5%;"></div>
+    <div class="float-shape" style="bottom: 20%; left: 3%;"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div style="font-family: 'Bubblegum Sans', cursive; font-size: 2rem; color: #38bdf8; letter-spacing: 2px; text-shadow: 2px 2px 0 #f472b6;">
+            Aqua Cool
         </div>
-        <div class="feature-card">
-          <i class="fas fa-tint"></i>
-          <h3>Reverse Osmosis</h3>
-          <p>Advanced RO removes dissolved impurities and salts.</p>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#services">Services</a>
+            <a href="#products">Products</a>
+            <a href="#quality">Quality</a>
+            <a href="#location">Location</a>
+            <a href="#contact">Contact</a>
         </div>
-        <div class="feature-card">
-          <i class="fas fa-filter"></i>
-          <h3>7‑step filtration</h3>
-          <p>Down to 5 microns — sediment, carbon, micron filters for crystal clarity.</p>
-        </div>
-      </div>
-    </div>
+    </nav>
 
-    <!-- certifications (generic logos) -->
-    <h2 class="section-title">Certified quality</h2>
-    <div class="cert-grid">
-      <div class="cert-badge">
-        <i class="fas fa-certificate"></i>
-        <span>FSSAI</span>
-      </div>
-      <div class="cert-badge">
-        <i class="fas fa-clipboard-check"></i>
-        <span>Food License</span>
-      </div>
-      <div class="cert-badge">
-        <i class="fas fa-medal"></i>
-        <span>ISO 9001</span>
-      </div>
-      <!-- third one is generic trust badge -->
-    </div>
-
-    <!-- location & hours (two column) -->
-    <div id="location">
-      <h2 class="section-title">Visit our shop</h2>
-      <div class="two-col">
-        <!-- left column: address + landmark + map placeholder -->
-        <div class="info-panel">
-          <div class="detail-item">
-            <div class="detail-icon"><i class="fas fa-map-pin"></i></div>
-            <div class="detail-text">
-              <strong>Akra Krishnanagar</strong><br>
-              Maheshtala, South 24 Parganas<br>
-              West Bengal — 700140
+    <main class="container">
+        <!-- HERO SECTION (FIXED) -->
+        <section id="home" class="hero">
+            <div class="logo-main">Aqua Cool</div>
+            <p class="subtitle">Est. 2022 | Proprietor: Mr. Monotosh Naskar</p>
+            <div class="typewriter-wrapper">
+                <span class="typewriter-text" id="typewriter"></span>
             </div>
-          </div>
-          <div class="landmark">
-            <i class="fas fa-flag"></i> Near Bhatri Sangha Club & Naskar Para Shitala Mandir
-          </div>
-
-          <!-- embedded map placeholder (interactive link) -->
-          <div class="map-placeholder">
-            <i class="fas fa-map-marked-alt" style="font-size: 3rem; color:#1e3a8a;"></i>
-            <p style="margin:1rem 0;">Find us on Google Maps</p>
-            <a href="https://maps.google.com/?q=Akra+Krishnanagar+Maheshtala+700140" target="_blank">Open map →</a>
-          </div>
-        </div>
-
-        <!-- right column: hours & phone -->
-        <div class="info-panel">
-          <div class="detail-item">
-            <div class="detail-icon"><i class="fas fa-clock"></i></div>
-            <div class="detail-text">
-              <strong>Opening hours</strong>
+            <p class="desc">
+                <i class="fas fa-check-circle" style="color: #38bdf8; margin-right: 8px;"></i> 
+                UV Treated · Reverse Osmosis · 7‑step filtration to 5 microns.<br>
+                FSSAI & Food licensed. Only plain drinking water.
+            </p>
+            
+            <!-- BULK ORDER RIBBON -->
+            <div class="bulk-ribbon">
+                <i class="fas fa-truck-loading"></i> Bulk orders are taken — Call us for special pricing!
             </div>
-          </div>
-          <div class="hours">
-            <p><i class="fas fa-calendar-day"></i> Mon–Sat: <strong>7am – 1:30pm</strong> & <strong>4pm – 11pm</strong></p>
-            <p><i class="fas fa-calendar-week"></i> Sunday: <strong>7am – 1:30pm</strong></p>
-            <p style="margin-top:1rem; color:#f9a8d4;">* closed during afternoon break</p>
-          </div>
 
-          <!-- phone (prominent) -->
-          <div style="margin-top: 2rem;" id="contact">
-            <div class="detail-item">
-              <div class="detail-icon"><i class="fas fa-phone-alt"></i></div>
-              <div class="detail-text">
-                <strong>Call us</strong><br>
-                <a href="tel:+919831352050" style="color:#1e3a8a; font-size: 1.8rem; font-weight:bold; text-decoration: none;">+91 98313 52050</a>
-              </div>
+            <div class="cta-group" style="margin-top: 2.5rem;">
+                <a href="tel:+919831352050" class="btn-primary">
+                    <i class="fas fa-phone-alt"></i> Call +91 98313 52050
+                </a>
+                <a href="#location" class="btn-secondary">
+                    <i class="fas fa-map-marker-alt"></i> Visit Shop
+                </a>
             </div>
-            <a href="tel:+919831352050" class="btn-phone"><i class="fas fa-phone"></i> Tap to call</a>
-          </div>
-        </div>
-      </div>
-    </div>
+        </section>
 
-    <!-- proprietor / additional info -->
-    <div style="background: #ffffff80; border-radius: 50px; padding: 2rem; margin: 3rem 0; border: 2px solid #7dd3fc;">
-      <div style="display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; justify-content: space-around;">
-        <div>
-          <i class="fas fa-user-tie" style="font-size: 5rem; color:#1e3a8a; filter: drop-shadow(2px 2px 0 #f9a8d4);"></i>
-        </div>
-        <div>
-          <h3 style="font-size: 2rem; color:#1e3a8a;">Proprietor</h3>
-          <p style="font-size: 1.8rem; font-family:'Bubblegum Sans';">Mr. Monotosh Naskar</p>
-          <p><i class="fas fa-check-circle" style="color:#1e3a8a;"></i> Dedicated to purity since 2022</p>
-        </div>
-        <div>
-          <div style="background: #1e3a8a; color:white; padding: 1rem 2rem; border-radius: 40px;">
-            <i class="fas fa-truck"></i> Home delivery <strong>not available</strong>
-          </div>
-        </div>
-      </div>
-    </div>
+        <!-- DELIVERY OPTIONS SECTION -->
+        <section id="services" class="reveal">
+            <div class="section-title">
+                <span>Our Services</span>
+                <span class="line"></span>
+            </div>
+            <div class="delivery-grid">
+                <div class="delivery-card">
+                    <i class="fas fa-truck"></i>
+                    <h3>Home Delivery</h3>
+                    <p>Convenient doorstep delivery available. Call us to place your order.</p>
+                    <div class="status-badge"><i class="fas fa-check-circle"></i> Available</div>
+                </div>
+                <div class="delivery-card">
+                    <i class="fas fa-store"></i>
+                    <h3>Pickup from Shop</h3>
+                    <p>Visit our shop at Akra Krishnanagar and collect your water directly.</p>
+                    <div class="status-badge"><i class="fas fa-clock"></i> Walk-ins welcome</div>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 2rem; padding: 1rem; background: rgba(244,114,182,0.05); border-radius: 60px; border: 1px solid rgba(244,114,182,0.15);">
+                <i class="fas fa-info-circle" style="color: #f472b6;"></i> 
+                <span style="color: #cbd5e1;">For bulk orders or delivery inquiries, please call <strong style="color: #f1f5f9;">+91 98313 52050</strong></span>
+            </div>
+        </section>
 
-    <!-- footer -->
-    <div class="footer">
-      <p>© 2025 Aqua Cool — Akra Krishnanagar, Maheshtala. All rights reserved.</p>
-      <p style="margin-top: 1rem;">
-        <i class="fas fa-droplet" style="color:#1e3a8a;"></i> pure water, pure trust 
-        <i class="fas fa-droplet" style="color:#f9a8d4;"></i>
-      </p>
-    </div>
-  </div>
+        <!-- PRODUCTS SECTION -->
+        <section id="products" class="reveal">
+            <div class="section-title">
+                <span>Our Products</span>
+                <span class="line"></span>
+            </div>
+            <div class="product-grid">
+                <div class="product-card">
+                    <i class="fas fa-flask"></i>
+                    <h4>20 Litre PET Jar</h4>
+                    <p>High-quality, food-grade PET jar with tamper-proof seal. Perfect for families and offices.</p>
+                    <span class="price-tag">Bulk pricing available</span>
+                </div>
+                <div class="product-card">
+                    <i class="fas fa-water"></i>
+                    <h4>10 Litre Dispenser</h4>
+                    <p>Convenient 10L dispenser bottles, ideal for smaller households and easy handling.</p>
+                    <span class="price-tag">Also available</span>
+                </div>
+            </div>
+            <p style="text-align: center; color: #94a3b8; margin-top: 1rem;"><i class="fas fa-check-circle" style="color: #38bdf8;"></i> Both 20L jars and 10L dispensers are sold at our shop.</p>
+        </section>
 
-  <!-- tiny smooth scroll -->
-  <script>
-    // smooth scroll for anchor links (optional)
-    document.querySelectorAll('.nav-links a').forEach(anchor => {
-      anchor.addEventListener('click', function(e) {
-        e.preventDefault();
-        const targetId = this.getAttribute('href');
-        document.querySelector(targetId)?.scrollIntoView({ behavior: 'smooth' });
-      });
-    });
-  </script>
+        <!-- QUALITY / PROCESS SECTION -->
+        <section id="quality" class="reveal">
+            <div class="section-title">
+                <span>Why Aqua Cool?</span>
+                <span class="line"></span>
+            </div>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <i class="fas fa-sun"></i>
+                    <h4>UV Treated</h4>
+                    <p>Advanced UV purification eliminates harmful microorganisms.</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-water"></i>
+                    <h4>Reverse Osmosis</h4>
+                    <p>RO technology removes dissolved salts and heavy metals.</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-filter"></i>
+                    <h4>7‑Step Filtration</h4>
+                    <p>Meticulous filtration down to 5 microns for crystal clarity.</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-flask"></i>
+                    <h4>Pure Water Only</h4>
+                    <p>We specialize exclusively in premium packaged drinking water.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CERTIFICATIONS -->
+        <section class="reveal">
+            <div class="section-title">
+                <span>Certifications & Trust</span>
+                <span class="line"></span>
+            </div>
+            <div class="cert-grid">
+                <div class="cert-badge">
+                    <i class="fas fa-certificate"></i>
+                    <span>FSSAI</span>
+                </div>
+                <div class="cert-badge">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>Food License</span>
+                </div>
+                <div class="cert-badge">
+                    <i class="fas fa-medal"></i>
+                    <span>Quality Assured</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOCATION & HOURS -->
+        <section id="location" class="reveal">
+            <div class="section-title">
+                <span>Visit Us</span>
+                <span class="line"></span>
+            </div>
+            <div class="two-col">
+                <div class="info-panel">
+                    <div class="detail-item">
+                        <div class="detail-icon"><i class="fas fa-map-pin"></i></div>
+                        <div class="detail-text">
+                            <strong>Akra Krishnanagar</strong><br>
+                            Maheshtala, South 24 Parganas<br>
+                            West Bengal — 700140
+                        </div>
+                    </div>
+                    <div class="landmark-tag">
+                        <i class="fas fa-flag"></i> Near Bhatri Sangha Club & Naskar Para Shitala Mandir
+                    </div>
+
+                    <div class="map-placeholder">
+                        <i class="fas fa-map-marked-alt" style="font-size: 2.5rem; color: #38bdf8;"></i>
+                        <p style="margin: 0.8rem 0; color: #94a3b8;">Find us easily on Google Maps</p>
+                        <a href="https://maps.app.goo.gl/pjn6C2DAhDpqC4Pi8" target="_blank">Open in Maps →</a>
+                    </div>
+                </div>
+
+                <div class="info-panel">
+                    <div class="detail-item">
+                        <div class="detail-icon"><i class="fas fa-clock"></i></div>
+                        <div class="detail-text">
+                            <strong>Opening Hours</strong>
+                        </div>
+                    </div>
+                    <div class="hours-box">
+                        <p><i class="fas fa-calendar-day"></i> Mon–Sat: <strong>7am – 1:30pm</strong> & <strong>4pm – 11pm</strong></p>
+                        <p><i class="fas fa-calendar-week"></i> Sunday: <strong>7am – 1:30pm</strong></p>
+                        <p style="margin-top: 0.8rem; font-size: 0.9rem; color: #f472b6;"><i class="fas fa-mug-hot"></i> Afternoon break: 1:30pm – 4pm</p>
+                    </div>
+                    <div id="contact" style="margin-top: 2rem;">
+                        <div class="detail-item">
+                            <div class="detail-icon"><i class="fas fa-phone-alt"></i></div>
+                            <div class="detail-text">
+                                <strong>Call us now</strong><br>
+                                <a href="tel:+919831352050" class="phone-big">+91 98313 52050</a>
+                            </div>
+                        </div>
+                        <div style="background: rgba(56,189,248,0.05); padding: 0.8rem 1.5rem; border-radius: 60px; border: 1px solid rgba(56,189,248,0.1);">
+                            <i class="fas fa-user-tie" style="color: #38bdf8;"></i> 
+                            Proprietor: <strong style="color: #f1f5f9;">Mr. Monotosh Naskar</strong> (Est. 2022)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <p>© 2025 <strong style="color: #38bdf8;">Aqua Cool</strong> — Akra Krishnanagar, Maheshtala. All rights reserved.</p>
+            <div class="social-icons" style="margin: 1rem 0;">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-whatsapp"></i></a>
+            </div>
+            <p style="margin-top: 0.5rem; font-size: 0.9rem; color: #475569;">
+                <i class="fas fa-droplet" style="color: #38bdf8;"></i> Pure drinking water, trusted since 2022 
+                <i class="fas fa-droplet" style="color: #f472b6; margin-left: 8px;"></i>
+            </p>
+        </div>
+    </main>
+
+    <script>
+        // ========== 1. PARTICLE SYSTEM (Enhanced) ==========
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        const PARTICLE_COUNT = 160;
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.size = Math.random() * 8 + 2;
+                this.speed = Math.random() * 0.8 + 0.1;
+                this.opacity = Math.random() * 0.4 + 0.05;
+                this.drift = Math.random() * 0.6 - 0.3;
+            }
+            update() {
+                this.y -= this.speed;
+                this.x += this.drift + Math.sin(this.y * 0.008) * 0.2;
+                if (this.y < -20) {
+                    this.y = height + 20;
+                    this.x = Math.random() * width;
+                    this.reset();
+                }
+                if (this.x < -20) this.x = width + 20;
+                if (this.x > width + 20) this.x = -20;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                const gradient = ctx.createRadialGradient(
+                    this.x - this.size * 0.3, this.y - this.size * 0.3, 0,
+                    this.x, this.y, this.size
+                );
+                gradient.addColorStop(0, `rgba(56, 189, 248, ${this.opacity * 0.8})`);
+                gradient.addColorStop(0.6, `rgba(56, 189, 248, ${this.opacity * 0.3})`);
+                gradient.addColorStop(1, `rgba(56, 189, 248, 0)`);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                // highlight
+                ctx.beginPath();
+                ctx.arc(this.x - this.size * 0.2, this.y - this.size * 0.2, this.size * 0.2, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity * 0.6})`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ========== 2. TYPEWRITER EFFECT ==========
+        const phrases = ['Pure. Safe. Refreshing.', 'Trusted since 2022', 'Premium Drinking Water'];
+        let phraseIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const typewriterElement = document.getElementById('typewriter');
+
+        function typeEffect() {
+            const currentPhrase = phrases[phraseIndex];
+            if (isDeleting) {
+                typewriterElement.textContent = currentPhrase.substring(0, charIndex--);
+                if (charIndex < 0) {
+                    isDeleting = false;
+                    phraseIndex = (phraseIndex + 1) % phrases.length;
+                    setTimeout(typeEffect, 600);
+                    return;
+                }
+                setTimeout(typeEffect, 50);
+            } else {
+                typewriterElement.textContent = currentPhrase.substring(0, charIndex++);
+                if (charIndex > currentPhrase.length) {
+                    isDeleting = true;
+                    setTimeout(typeEffect, 1200);
+                    return;
+                }
+                setTimeout(typeEffect, 80);
+            }
+        }
+        typeEffect();
+
+        // ========== 3. SCROLL REVEAL ==========
+        const revealElements = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+        revealElements.forEach(el => observer.observe(el));
+
+        // ========== 4. SMOOTH NAV SCROLL ==========
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // ========== 5. NAVBAR SHADOW ON SCROLL ==========
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    </script>
 </body>
 </html>
